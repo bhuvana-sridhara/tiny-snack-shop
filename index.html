@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiny Snack Shop — Clay Miniatures by Bhuvana</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Noto+Serif:ital,wght@0,400;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #f5edd8;
+      --paper: #ede0c4;
+      --saffron: #e8871a;
+      --turmeric: #d4a017;
+      --chilli: #b83232;
+      --ink: #2b1f0e;
+      --faded: #7a6342;
+      --green: #4a7c59;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background-color: var(--cream);
+      color: var(--ink);
+      font-family: 'Noto Serif', serif;
+      background-image:
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a96e' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* ---- NOISE TEXTURE OVERLAY ---- */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.4;
+    }
+
+    /* ---- STAMP BORDER ---- */
+    .stamp-border {
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--turmeric);
+      position: relative;
+    }
+    .stamp-border::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border: 1px dashed var(--faded);
+      pointer-events: none;
+    }
+
+    /* ---- HEADER ---- */
+    header {
+      text-align: center;
+      padding: 3rem 1rem 1.5rem;
+      position: relative;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .header-tape {
+      position: absolute;
+      top: -6px; left: 50%;
+      transform: translateX(-50%) rotate(-1deg);
+      background: rgba(212, 160, 23, 0.5);
+      width: 120px; height: 20px;
+      border-left: 1px solid rgba(0,0,0,0.1);
+      border-right: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .site-eyebrow {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--faded);
+      margin-bottom: 0.5rem;
+    }
+
+    .site-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 8vw, 5rem);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ink);
+      text-shadow: 3px 3px 0 var(--turmeric);
+      letter-spacing: -1px;
+    }
+
+    .site-subtitle {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--faded);
+      margin-top: 0.4rem;
+    }
+
+    .header-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 1.2rem;
+      font-family: 'Special Elite', cursive;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--faded);
+    }
+    .header-divider::before,
+    .header-divider::after {
+      content: '';
+      flex: 1;
+      max-width: 120px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--faded));
+    }
+    .header-divider::after {
+      background: linear-gradient(to left, transparent, var(--faded));
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--paper);
+      background: var(--paper);
+    }
+    nav a {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--chilli); }
+
+    /* ---- HERO MARQUEE ---- */
+    .marquee-wrap {
+      overflow: hidden;
+      background: var(--ink);
+      padding: 0.5rem 0;
+      border-top: 1px solid var(--saffron);
+      border-bottom: 1px solid var(--saffron);
+    }
+    .marquee-inner {
+      display: flex;
+      white-space: nowrap;
+      animation: marquee 30s linear infinite;
+    }
+    .marquee-inner span {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      color: var(--turmeric);
+      padding: 0 2rem;
+    }
+    .marquee-inner span.dot { color: var(--chilli); }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ---- SECTIONS ---- */
+    section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    .section-label {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--chilli);
+      margin-bottom: 0.3rem;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-desc {
+      font-size: 0.9rem;
+      color: var(--faded);
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ---- GALLERY GRID ---- */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.8rem;
+    }
+
+    .piece-card {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .piece-card:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 8px 8px 0 var(--ink);
+    }
+
+    .piece-img-wrap {
+      aspect-ratio: 1;
+      background: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 2px solid var(--ink);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .photo-placeholder {
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: repeating-linear-gradient(
+        45deg,
+        var(--cream),
+        var(--cream) 8px,
+        var(--paper) 8px,
+        var(--paper) 16px
+      );
+    }
+    .photo-placeholder svg {
+      opacity: 0.3;
+      width: 36px; height: 36px;
+    }
+    .photo-placeholder span {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.55rem;
+      letter-spacing: 0.15em;
+      color: var(--faded);
+      text-transform: uppercase;
+    }
+
+    .piece-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .piece-tag {
+      position: absolute;
+      top: 8px; right: -28px;
+      background: var(--chilli);
+      color: white;
+      font-family: 'Special Elite', cursive;
+      font-size: 0.55rem;
+      letter-spacing: 0.1em;
+      padding: 3px 30px 3px 8px;
+      transform: rotate(45deg);
+      transform-origin: top right;
+    }
+
+    .piece-info {
+      padding: 0.9rem 1rem;
+    }
+    .piece-name {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+    .piece-hindi {
+      font-family: 'Noto Serif', serif;
+      font-size: 0.75rem;
+      color: var(--faded);
+      margin-top: 1px;
+      font-style: italic;
+    }
+    .piece-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.7rem;
+    }
+    .piece-price {
+      font-family: 'Special Elite', cursive;
+      font-size: 1rem;
+      color: var(--saffron);
+    }
+    .btn-order {
+      background: var(--ink);
+      color: var(--cream);
+      border: none;
+      font-family: 'Special Elite', cursive;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      padding: 5px 12px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.15s;
+    }
+    .btn-order:hover { background: var(--chilli); }
+
+    /* ---- FEATURED STAMP ---- */
+    .featured-banner {
+      background: var(--ink);
+      color: var(--turmeric);
+      font-family: 'Special Elite', cursive;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-align: center;
+      padding: 0.4rem;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--turmeric);
+    }
+
+    /* ---- ABOUT STRIP ---- */
+    .about-strip {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 3rem 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+      border-top: 3px solid var(--turmeric);
+      border-bottom: 3px solid var(--turmeric);
+    }
+    @media (max-width: 640px) {
+      .about-strip { grid-template-columns: 1fr; gap: 1.5rem; }
+    }
+    .about-strip .section-label { color: var(--turmeric); }
+    .about-strip .section-title { color: var(--cream); }
+    .about-strip p {
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: #c9b899;
+      margin-top: 0.8rem;
+    }
+    .about-right {
+      border: 2px solid var(--turmeric);
+      padding: 1.5rem;
+      position: relative;
+    }
+    .about-right::before {
+      content: '"';
+      font-family: 'Playfair Display', serif;
+      font-size: 6rem;
+      color: var(--turmeric);
+      opacity: 0.2;
+      position: absolute;
+      top: -20px; left: 10px;
+      line-height: 1;
+    }
+    .about-right blockquote {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--cream);
+      line-height: 1.7;
+    }
+    .about-right cite {
+      display: block;
+      margin-top: 0.8rem;
+      font-size: 0.7rem;
+      font-family: 'Special Elite', cursive;
+      letter-spacing: 0.15em;
+      color: var(--turmeric);
+      font-style: normal;
+    }
+
+    /* ---- ORDER SECTION ---- */
+    #order {
+      background: var(--paper);
+      border-top: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .order-inner {
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .form-row {
+      margin-bottom: 1.2rem;
+    }
+    .form-row label {
+      display: block;
+      font-family: 'Special Elite', cursive;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--faded);
+      margin-bottom: 0.3rem;
+    }
+    .form-row input,
+    .form-row textarea,
+    .form-row select {
+      width: 100%;
+      background: var(--cream);
+      border: 2px solid var(--ink);
+      padding: 0.6rem 0.8rem;
+      font-family: 'Noto Serif', serif;
+      font-size: 0.9rem;
+      color: var(--ink);
+      outline: none;
+      transition: box-shadow 0.15s;
+    }
+    .form-row input:focus,
+    .form-row textarea:focus,
+    .form-row select:focus {
+      box-shadow: 3px 3px 0 var(--turmeric);
+    }
+    .form-row textarea { min-height: 100px; resize: vertical; }
+
+    .radio-group {
+      display: flex;
+      gap: 1.5rem;
+      padding: 0.4rem 0;
+    }
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      font-family: 'Noto Serif', serif;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+    .radio-option input[type="radio"] {
+      appearance: none;
+      width: 16px; height: 16px;
+      border: 2px solid var(--ink);
+      background: var(--cream);
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.1s;
+    }
+    .radio-option input[type="radio"]:checked {
+      background: var(--ink);
+      box-shadow: inset 0 0 0 3px var(--cream);
+    }
+
+    .form-row input[type="text"],
+    .form-row input[type="email"] {
+      width: 100%;
+      background: var(--cream);
+      border: 2px solid var(--ink);
+      padding: 0.6rem 0.8rem;
+      font-family: 'Noto Serif', serif;
+      font-size: 0.9rem;
+      color: var(--ink);
+      outline: none;
+      transition: box-shadow 0.15s;
+      display: block;
+    }
+    .form-row input[type="text"]:focus,
+    .form-row input[type="email"]:focus {
+      box-shadow: 3px 3px 0 var(--turmeric);
+    }
+
+    .btn-submit {
+      background: var(--chilli);
+      color: var(--cream);
+      border: 2px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      font-family: 'Special Elite', cursive;
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.8rem 2.5rem;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+    .btn-submit:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+    .btn-submit:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    /* ---- SUCCESS STATE ---- */
+    .order-success {
+      display: none;
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+    .order-success .stamp {
+      display: inline-block;
+      border: 4px solid var(--green);
+      color: var(--green);
+      font-family: 'Special Elite', cursive;
+      font-size: 2rem;
+      letter-spacing: 0.15em;
+      padding: 1rem 2rem;
+      transform: rotate(-3deg);
+      margin-bottom: 1.5rem;
+    }
+    .order-success p {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--faded);
+    }
+
+    /* ---- FOOTER ---- */
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      border-top: 2px solid var(--ink);
+      font-family: 'Special Elite', cursive;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: var(--faded);
+    }
+    footer .footer-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--ink);
+      margin-bottom: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-tape"></div>
+    <p class="site-eyebrow">handcrafted polymer clay miniatures</p>
+    <h1 class="site-title">Tiny Snack Shop</h1>
+    <div class="header-divider">est. Austin, Texas</div>
+  </header>
+
+  <nav>
+    <a href="#gallery">Gallery</a>
+    <a href="#about">About</a>
+    <a href="#order">Order</a>
+  </nav>
+
+  <div class="marquee-wrap">
+    <div class="marquee-inner">
+      <span>Parle-G</span><span class="dot">✦</span>
+      <span>Little Hearts</span><span class="dot">✦</span>
+      <span>Maggi</span><span class="dot">✦</span>
+      <span>Samosa</span><span class="dot">✦</span>
+      <span>Pani Puri</span><span class="dot">✦</span>
+      <span>Dosa</span><span class="dot">✦</span>
+      <span>Idly</span><span class="dot">✦</span>
+      <span>Vada</span><span class="dot">✦</span>
+      <!-- duplicate for seamless loop -->
+      <span>Parle-G</span><span class="dot">✦</span>
+      <span>Little Hearts</span><span class="dot">✦</span>
+      <span>Maggi</span><span class="dot">✦</span>
+      <span>Samosa</span><span class="dot">✦</span>
+      <span>Pani Puri</span><span class="dot">✦</span>
+      <span>Dosa</span><span class="dot">✦</span>
+      <span>Idly</span><span class="dot">✦</span>
+      <span>Vada</span><span class="dot">✦</span>
+    </div>
+  </div>
+
+  <!-- GALLERY -->
+  <section id="gallery">
+    <p class="section-label">The Collection</p>
+    <h2 class="section-title">Tiny Bites, Big Nostalgia</h2>
+    <p class="section-desc">Each piece is handformed in polymer clay — scaled down, but never watered down.</p>
+
+    <div class="gallery-grid" id="gallery-grid">
+      <!-- Cards injected by JS -->
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <div class="about-strip" id="about">
+    <div>
+      <p class="section-label">The Maker</p>
+      <h2 class="section-title" style="color:var(--cream)">Made with chai-stained hands</h2>
+      <p>Hello! I'm Bhuvana, a clay artist based in Austin, Texas, originally from Bangalore. My miniatures are love letters to the snacks that shaped us — the ones from corner shops, tiffin boxes, and late-night train platforms.<br><br>
+      Every piece is handformed, hand-painted, and sealed with care. No two are exactly alike.</p>
+    </div>
+    <div class="about-right">
+      <blockquote>
+        "Nostalgia is the original seasoning. These pieces are meant to make you feel six years old and very, very hungry."
+      </blockquote>
+      <cite>— The Maker</cite>
+    </div>
+  </div>
+
+  <!-- ORDER FORM -->
+  <section id="order">
+    <div class="order-inner">
+      <p class="section-label">Place an Order</p>
+      <h2 class="section-title">Commission a Piece</h2>
+      <p class="section-desc">Ready to own a tiny snack? Fill out the form below and I'll be in touch within a few days.</p>
+
+      <div id="order-form">
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Your Name</label>
+            <input type="text" id="f-name" placeholder="Priya Sharma" />
+          </div>
+          <div class="form-row">
+            <label>Email</label>
+            <input type="email" id="f-email" placeholder="you@email.com" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Type</label>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="f-type" value="Earrings" checked />
+              <span>Earrings</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="f-type" value="Magnet" />
+              <span>Magnet</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Which piece(s) are you interested in?</label>
+          <select id="f-piece">
+            <option value="">— Choose a piece —</option>
+            <option>Parle-G Biscuit</option>
+            <option>Little Hearts</option>
+            <option>Maggi Noodle</option>
+            <option>Samosa</option>
+            <option>Pani Puri</option>
+            <option>Dosa</option>
+            <option>Idly</option>
+            <option>Vada</option>
+            <option>Custom order</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label>Shipping Address</label>
+          <input type="text" id="f-addr1" placeholder="Street address" style="margin-bottom:0.5rem;" />
+          <div class="form-grid" style="margin-bottom:0.5rem;">
+            <input type="text" id="f-city" placeholder="City" />
+            <input type="text" id="f-state" placeholder="State / Province" />
+          </div>
+          <div class="form-grid">
+            <input type="text" id="f-zip" placeholder="ZIP / Postal code" />
+            <input type="text" id="f-country" placeholder="Country" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Describe what you want me to make</label>
+          <p style="font-size:0.78rem;color:var(--faded);margin-bottom:0.5rem;line-height:1.6;">Each piece is made to order — I don't have ready stock. The more detail you give me, the better I can nail it. What food? What colors? Is it for a gift? Any reference photos or memories you want me to capture?</p>
+          <textarea id="f-notes" placeholder="e.g. 'Maggi earrings — for my friend's birthday, she grew up in Mumbai. The yellow packet with red lettering if possible please!' OR 'Parle-G magnet — real life size if possible please, going on my fridge!'"></textarea>
+        </div>
+        <button class="btn-submit" onclick="handleSubmit()">Send My Order ✦</button>
+      </div>
+
+      <div class="order-success" id="order-success">
+        <div class="stamp">ORDER RECEIVED</div>
+        <p>Your tiny snack is in the making. I'll write to you soon!</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-title">Tiny Snack Shop</div>
+    <p>Handmade in Austin, Texas &nbsp;✦&nbsp; Clay with love &nbsp;✦&nbsp; Ships India + US</p>
+    <p style="margin-top:0.5rem">© 2026 — All rights reserved</p>
+  </footer>
+
+  <script>
+    const pieces = [
+      { name: "Parle-G Biscuit", type: "Earrings", price: "$18", tag: "BESTSELLER" },
+      { name: "Little Hearts", type: "Earrings", price: "$18", tag: null },
+      { name: "Maggi Noodle", type: "Earrings", price: "$18", tag: null },
+      { name: "Samosa", type: "Earrings", price: "$18", tag: null },
+      { name: "Pani Puri", type: "Earrings", price: "$18", tag: null },
+      { name: "Dosa", type: "Earrings", price: "$18", tag: null },
+      { name: "Idly", type: "Earrings", price: "$18", tag: null },
+      { name: "Vada", type: "Earrings", price: "$18", tag: null },
+      { name: "Parle-G Biscuit", type: "Magnet", price: "$12", tag: null },
+      { name: "Maggi Noodle", type: "Magnet", price: "$12", tag: null },
+    ];
+
+    const grid = document.getElementById('gallery-grid');
+    pieces.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'piece-card';
+      card.innerHTML = `
+        ${p.tag ? `<div class="featured-banner">${p.tag}</div>` : ''}
+        <div class="piece-img-wrap">
+          <div class="photo-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>photo coming soon</span>
+          </div>
+        </div>
+        <div class="piece-info">
+          <div class="piece-name">${p.name}</div>
+          <div class="piece-hindi">${p.type}</div>
+          <div class="piece-footer">
+            <span class="piece-price">${p.price}</span>
+            <button class="btn-order" onclick="scrollToOrder('${p.name} — ${p.type}')">Order</button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    function scrollToOrder(name) {
+      document.getElementById('f-piece').value = name;
+      document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function handleSubmit() {
+      const name = document.getElementById('f-name').value.trim();
+      const email = document.getElementById('f-email').value.trim();
+      const piece = document.getElementById('f-piece').value;
+      const addr1 = document.getElementById('f-addr1').value.trim();
+      const city = document.getElementById('f-city').value.trim();
+      const country = document.getElementById('f-country').value.trim();
+      if (!name || !email || !piece) {
+        alert('Please fill in your name, email, and which piece you want!');
+        return;
+      }
+      if (!addr1 || !city || !country) {
+        alert('Please fill in your shipping address!');
+        return;
+      }
+      document.getElementById('order-form').style.display = 'none';
+      document.getElementById('order-success').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
